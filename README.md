@@ -11,6 +11,11 @@ A mobile-first, multi-page birthday keepsake storybook built with pure HTML, CSS
 6. `forever-and-marry.html` — *Always & Forever: My Everything & Our Forever* (interactive promise-seal ring)
 7. `birthday-wish.html` — *Birthday Wish: Make a Wish* (blow-out birthday candle + full Polaroid gallery lightbox)
 
+## Background Music
+1. Place your `.mp3` file at `assets/music/song.mp3` (already configured in `assets/js/app.js` via `CUSTOM_SONG_PATH`).
+2. The song attempts to play automatically when opening a page; on mobile browsers that block unmuted autoplay before interaction, it starts immediately on the very first tap anywhere on the page.
+3. You can also pause or resume anytime with the **Play Song** / **Playing** button in the top bar.
+
 ## How to Publish on GitHub Pages
 1. Create a new repository on GitHub (for example, `happy-birthday`).
 2. Upload all files and folders in this directory (`index.html`, `*.html`, `.nojekyll`, and `assets/`) — or push via Git:

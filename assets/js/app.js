@@ -147,97 +147,125 @@
   }
 
   /* ------------------------------------------------------------------------
-     2. Gentle Web Audio Music-Box Melody (Zero External Files)
+     2. Background Song (assets/music/song.mp3)
      ------------------------------------------------------------------------ */
-  let audioCtx = null;
-  let melodyTimer = null;
+  const CUSTOM_SONG_PATH = "assets/music/song.mp3";
+
+  let customAudio = null;
   let isPlaying = false;
 
-  // Happy Birthday gentle music-box notes (Hz, durationBeats)
-  const MELODY = [
-    [392.0, 0.7], [392.0, 0.35], [440.0, 1.0], [392.0, 1.0], [523.25, 1.0], [493.88, 1.9],
-    [392.0, 0.7], [392.0, 0.35], [440.0, 1.0], [392.0, 1.0], [587.33, 1.0], [523.25, 1.9],
-    [392.0, 0.7], [392.0, 0.35], [783.99, 1.0], [659.25, 1.0], [523.25, 1.0], [493.88, 1.0], [440.0, 1.8],
-    [698.46, 0.7], [698.46, 0.35], [659.25, 1.0], [523.25, 1.0], [587.33, 1.0], [523.25, 2.4],
-  ];
+  function ensureSongAudio() {
+    if (customAudio) return customAudio;
+    customAudio = new Audio(CUSTOM_SONG_PATH);
+    customAudio.preload = "auto";
+    customAudio.loop = true;
+    customAudio.volume = 0.6;
 
-  function playNote(freq, durSec) {
-    if (!audioCtx) return;
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(freq, now);
-
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.065, now + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec * 1.15);
-
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + durSec * 1.2);
-  }
-
-  function startMelodyLoop(btn) {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
-    if (!audioCtx) audioCtx = new AudioContextClass();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-
-    isPlaying = true;
-    sessionStorage.setItem("keepsakeMelody", "on");
-    if (btn) {
-      btn.classList.add("is-playing");
-      btn.setAttribute("aria-pressed", "true");
-      const label = btn.querySelector("[data-melody-label]");
-      if (label) label.textContent = "Playing";
+    const savedTime = parseFloat(sessionStorage.getItem("keepsakeSongTime") || "0");
+    if (Number.isFinite(savedTime) && savedTime > 0) {
+      const seekToSaved = () => {
+        if (Number.isFinite(customAudio.duration) && savedTime < customAudio.duration) {
+          try {
+            customAudio.currentTime = savedTime;
+          } catch {}
+        }
+      };
+      customAudio.addEventListener("loadedmetadata", seekToSaved, { once: true });
+      customAudio.addEventListener("canplay", seekToSaved, { once: true });
     }
 
-    let step = 0;
-    const scheduleNext = () => {
-      if (!isPlaying) return;
-      const [freq, beats] = MELODY[step];
-      const ms = beats * 420;
-      playNote(freq, ms / 1000);
-      step = (step + 1) % MELODY.length;
-      melodyTimer = setTimeout(scheduleNext, ms);
+    const saveTime = () => {
+      if (customAudio && !customAudio.paused) {
+        sessionStorage.setItem("keepsakeSongTime", String(customAudio.currentTime));
+      }
     };
-    scheduleNext();
+    window.addEventListener("pagehide", saveTime);
+    document.addEventListener("visibilitychange", saveTime);
+    customAudio.addEventListener("timeupdate", saveTime);
+    customAudio.addEventListener("playing", () => {
+      isPlaying = true;
+      setPlayingUI(document.getElementById("melodyToggle"), true);
+    });
+    customAudio.addEventListener("pause", () => {
+      isPlaying = false;
+      setPlayingUI(document.getElementById("melodyToggle"), false);
+    });
+
+    return customAudio;
   }
 
-  function stopMelodyLoop(btn) {
-    isPlaying = false;
+  function setPlayingUI(btn, playing) {
+    if (!btn) return;
+    btn.classList.toggle("is-playing", playing);
+    btn.setAttribute("aria-pressed", String(playing));
+    const label = btn.querySelector("[data-melody-label]");
+    if (label) label.textContent = playing ? "Playing" : "Play Song";
+  }
+
+  function startSong(btn) {
+    const audio = ensureSongAudio();
+    sessionStorage.setItem("keepsakeMelody", "on");
+    return audio
+      .play()
+      .then(() => {
+        isPlaying = true;
+        setPlayingUI(btn, true);
+        return true;
+      })
+      .catch(() => {
+        isPlaying = false;
+        setPlayingUI(btn, false);
+        return false;
+      });
+  }
+
+  function stopSong(btn) {
     sessionStorage.setItem("keepsakeMelody", "off");
-    if (melodyTimer) clearTimeout(melodyTimer);
-    melodyTimer = null;
-    if (btn) {
-      btn.classList.remove("is-playing");
-      btn.setAttribute("aria-pressed", "false");
-      const label = btn.querySelector("[data-melody-label]");
-      if (label) label.textContent = "Melody";
+    isPlaying = false;
+    if (customAudio) {
+      customAudio.pause();
+      sessionStorage.setItem("keepsakeSongTime", String(customAudio.currentTime));
     }
+    setPlayingUI(btn, false);
   }
 
   function initMelodyToggle() {
     const btn = document.getElementById("melodyToggle");
     if (!btn) return;
+
+    setPlayingUI(btn, false);
+    ensureSongAudio();
+
     btn.addEventListener("click", () => {
       if (isPlaying) {
-        stopMelodyLoop(btn);
+        stopSong(btn);
       } else {
-        startMelodyLoop(btn);
+        startSong(btn);
       }
     });
 
-    if (sessionStorage.getItem("keepsakeMelody") === "on") {
-      const resumeOnFirstTap = (e) => {
-        if (e.target.closest("#melodyToggle")) return;
-        if (!isPlaying && sessionStorage.getItem("keepsakeMelody") === "on") {
-          startMelodyLoop(btn);
-        }
-      };
-      document.addEventListener("pointerdown", resumeOnFirstTap, { once: true });
+    // Automatically play on page open unless user explicitly paused it
+    if (sessionStorage.getItem("keepsakeMelody") !== "off") {
+      startSong(btn).then((started) => {
+        if (started) return;
+        // Browser blocked unmuted autoplay before first interaction:
+        // start song immediately on the very first tap/click/key anywhere
+        const unlockOnFirstInteraction = (e) => {
+          if (e.target && e.target.closest("#melodyToggle")) return;
+          if (sessionStorage.getItem("keepsakeMelody") === "off") return;
+          startSong(btn).then((ok) => {
+            if (ok) removeUnlockers();
+          });
+        };
+        const removeUnlockers = () => {
+          document.removeEventListener("pointerdown", unlockOnFirstInteraction);
+          document.removeEventListener("touchstart", unlockOnFirstInteraction);
+          document.removeEventListener("keydown", unlockOnFirstInteraction);
+        };
+        document.addEventListener("pointerdown", unlockOnFirstInteraction, { passive: true });
+        document.addEventListener("touchstart", unlockOnFirstInteraction, { passive: true });
+        document.addEventListener("keydown", unlockOnFirstInteraction);
+      });
     }
   }
 
@@ -421,7 +449,6 @@
         chip.classList.add("is-active");
         const key = chip.getAttribute("data-whisper");
         output.textContent = messages[key] || "";
-        if (audioCtx && isPlaying) playNote(587.33, 0.25);
       });
     });
   }
