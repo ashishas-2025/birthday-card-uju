@@ -1,11 +1,11 @@
 /* ==========================================================================
-   Birthday Keepsake Zine — Shared App Logic & Interactive Keepsakes
+   Birthday Keepsake Zine — App Logic, Continuous Music & Smooth Navigation
    ========================================================================== */
 
 (() => {
   "use strict";
 
-  const CHAPTERS = [
+  const PAGES = [
     {
       file: "index.html",
       num: "For You",
@@ -50,12 +50,16 @@
     },
   ];
 
-  const currentFile =
-    window.location.pathname.split("/").pop() || "index.html";
-  const currentIndex = Math.max(
-    0,
-    CHAPTERS.findIndex((c) => c.file === currentFile)
-  );
+  function getCurrentFile(pathname = window.location.pathname) {
+    const seg = pathname.split("/").pop();
+    return seg && seg.endsWith(".html") ? seg : "index.html";
+  }
+
+  function getCurrentIndex() {
+    const file = getCurrentFile();
+    const idx = PAGES.findIndex((p) => p.file === file);
+    return idx >= 0 ? idx : 0;
+  }
 
   /* ------------------------------------------------------------------------
      1. Confetti / Golden Shimmer Canvas
@@ -147,12 +151,26 @@
   }
 
   /* ------------------------------------------------------------------------
-     2. Background Song (assets/music/song.mp3)
+     2. Continuous Background Song (assets/music/song.mp3)
      ------------------------------------------------------------------------ */
   const CUSTOM_SONG_PATH = "assets/music/song.mp3";
 
   let customAudio = null;
   let isPlaying = false;
+  let userPaused = sessionStorage.getItem("keepsakeMelody") === "off";
+
+  function getSongButton() {
+    return document.getElementById("melodyToggle");
+  }
+
+  function setPlayingUI(playing) {
+    const btn = getSongButton();
+    if (!btn) return;
+    btn.classList.toggle("is-playing", playing);
+    btn.setAttribute("aria-pressed", String(playing));
+    const label = btn.querySelector("[data-melody-label]");
+    if (label) label.textContent = playing ? "Playing" : "Play Song";
+  }
 
   function ensureSongAudio() {
     if (customAudio) return customAudio;
@@ -182,127 +200,131 @@
     window.addEventListener("pagehide", saveTime);
     document.addEventListener("visibilitychange", saveTime);
     customAudio.addEventListener("timeupdate", saveTime);
+
     customAudio.addEventListener("playing", () => {
       isPlaying = true;
-      setPlayingUI(document.getElementById("melodyToggle"), true);
+      setPlayingUI(true);
     });
     customAudio.addEventListener("pause", () => {
       isPlaying = false;
-      setPlayingUI(document.getElementById("melodyToggle"), false);
+      setPlayingUI(false);
     });
 
     return customAudio;
   }
 
-  function setPlayingUI(btn, playing) {
-    if (!btn) return;
-    btn.classList.toggle("is-playing", playing);
-    btn.setAttribute("aria-pressed", String(playing));
-    const label = btn.querySelector("[data-melody-label]");
-    if (label) label.textContent = playing ? "Playing" : "Play Song";
-  }
-
-  function startSong(btn) {
+  function startSong() {
     const audio = ensureSongAudio();
+    userPaused = false;
     sessionStorage.setItem("keepsakeMelody", "on");
-    return audio
-      .play()
-      .then(() => {
-        isPlaying = true;
-        setPlayingUI(btn, true);
-        return true;
-      })
-      .catch(() => {
-        isPlaying = false;
-        setPlayingUI(btn, false);
-        return false;
-      });
+    try {
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        return playPromise
+          .then(() => {
+            isPlaying = true;
+            setPlayingUI(true);
+            return true;
+          })
+          .catch(() => {
+            isPlaying = false;
+            setPlayingUI(false);
+            return false;
+          });
+      }
+      isPlaying = !audio.paused;
+      setPlayingUI(isPlaying);
+      return Promise.resolve(isPlaying);
+    } catch {
+      isPlaying = false;
+      setPlayingUI(false);
+      return Promise.resolve(false);
+    }
   }
 
-  function stopSong(btn) {
+  function stopSong() {
+    userPaused = true;
     sessionStorage.setItem("keepsakeMelody", "off");
     isPlaying = false;
     if (customAudio) {
       customAudio.pause();
       sessionStorage.setItem("keepsakeSongTime", String(customAudio.currentTime));
     }
-    setPlayingUI(btn, false);
+    setPlayingUI(false);
   }
 
-  function initMelodyToggle() {
-    const btn = document.getElementById("melodyToggle");
+  function initSongPlayer() {
+    const btn = getSongButton();
     if (!btn) return;
 
-    setPlayingUI(btn, false);
+    setPlayingUI(false);
     ensureSongAudio();
 
     btn.addEventListener("click", () => {
       if (isPlaying) {
-        stopSong(btn);
+        stopSong();
       } else {
-        startSong(btn);
+        startSong();
       }
     });
 
-    // Automatically play on page open unless user explicitly paused it
-    if (sessionStorage.getItem("keepsakeMelody") !== "off") {
-      startSong(btn).then((started) => {
-        if (started) return;
-        // Browser blocked unmuted autoplay before first interaction:
-        // start song immediately on the very first tap/click/key anywhere
-        const unlockOnFirstInteraction = (e) => {
-          if (e.target && e.target.closest("#melodyToggle")) return;
-          if (sessionStorage.getItem("keepsakeMelody") === "off") return;
-          startSong(btn).then((ok) => {
-            if (ok) removeUnlockers();
-          });
-        };
-        const removeUnlockers = () => {
-          document.removeEventListener("pointerdown", unlockOnFirstInteraction);
-          document.removeEventListener("touchstart", unlockOnFirstInteraction);
-          document.removeEventListener("keydown", unlockOnFirstInteraction);
-        };
-        document.addEventListener("pointerdown", unlockOnFirstInteraction, { passive: true });
-        document.addEventListener("touchstart", unlockOnFirstInteraction, { passive: true });
-        document.addEventListener("keydown", unlockOnFirstInteraction);
+    // Bind first-tap/click unlockers synchronously so iOS Safari & Chrome
+    // start the song on the very first touch anywhere if autoplay was blocked
+    const unlockOnFirstGesture = (e) => {
+      if (e.target && e.target.closest("#melodyToggle")) return;
+      if (userPaused || isPlaying) return;
+      startSong().then((ok) => {
+        if (ok) removeUnlockers();
+      });
+    };
+
+    const removeUnlockers = () => {
+      document.removeEventListener("click", unlockOnFirstGesture);
+      document.removeEventListener("touchend", unlockOnFirstGesture);
+      document.removeEventListener("keydown", unlockOnFirstGesture);
+    };
+
+    if (!userPaused) {
+      document.addEventListener("click", unlockOnFirstGesture);
+      document.addEventListener("touchend", unlockOnFirstGesture, { passive: true });
+      document.addEventListener("keydown", unlockOnFirstGesture);
+
+      // Try automatic playback right as the page opens
+      startSong().then((started) => {
+        if (started) removeUnlockers();
       });
     }
   }
 
-  function initKeyboardButtons() {
-    document.addEventListener("keydown", (e) => {
-      if (e.key !== "Enter" && e.key !== " ") return;
-      const target = e.target;
-      if (target && target.matches('[role="button"][tabindex="0"]')) {
-        e.preventDefault();
-        target.click();
-      }
-    });
+  /* ------------------------------------------------------------------------
+     3. Pages Menu Dialog & Progress Indicators
+     ------------------------------------------------------------------------ */
+  function renderChapterList() {
+    const listEl = document.getElementById("chapterList");
+    if (!listEl) return;
+    const currentIndex = getCurrentIndex();
+
+    listEl.innerHTML = PAGES.map(
+      (ch, idx) => `
+      <a class="chapter-link ${idx === currentIndex ? "is-active" : ""}" href="${ch.file}">
+        <img src="${ch.thumb}" alt="${ch.title}" loading="lazy" />
+        <div class="chapter-link-meta">
+          <span class="chapter-link-num">${ch.num}</span>
+          <span class="chapter-link-name">${ch.title}</span>
+        </div>
+      </a>`
+    ).join("");
   }
 
-  /* ------------------------------------------------------------------------
-     3. Chapter Index Dialog & Progress Indicators
-     ------------------------------------------------------------------------ */
-  function initChapterDialog() {
+  function initChapterDialogShell() {
     const openBtn = document.getElementById("openChaptersBtn");
     const dialog = document.getElementById("chaptersDialog");
     if (!openBtn || !dialog) return;
 
-    const listEl = dialog.querySelector("#chapterList");
-    if (listEl) {
-      listEl.innerHTML = CHAPTERS.map(
-        (ch, idx) => `
-        <a class="chapter-link ${idx === currentIndex ? "is-active" : ""}" href="${ch.file}">
-          <img src="${ch.thumb}" alt="${ch.title}" loading="lazy" />
-          <div class="chapter-link-meta">
-            <span class="chapter-link-num">${ch.num}</span>
-            <span class="chapter-link-name">${ch.title}</span>
-          </div>
-        </a>`
-      ).join("");
-    }
-
-    openBtn.addEventListener("click", () => dialog.showModal());
+    openBtn.addEventListener("click", () => {
+      renderChapterList();
+      dialog.showModal();
+    });
 
     const closeBtn = dialog.querySelector("[data-close-dialog]");
     if (closeBtn) {
@@ -315,15 +337,16 @@
   }
 
   function initNavDotsAndProgress() {
+    const currentIndex = getCurrentIndex();
     const progressEl = document.getElementById("progressFill");
     if (progressEl) {
-      const pct = ((currentIndex + 1) / CHAPTERS.length) * 100;
+      const pct = ((currentIndex + 1) / PAGES.length) * 100;
       progressEl.style.width = `${pct}%`;
     }
 
     const dotsWrap = document.getElementById("navDots");
     if (dotsWrap) {
-      dotsWrap.innerHTML = CHAPTERS.map(
+      dotsWrap.innerHTML = PAGES.map(
         (ch, idx) =>
           `<span class="nav-dot ${idx === currentIndex ? "is-current" : ""}" title="${ch.title}"></span>`
       ).join("");
@@ -331,7 +354,100 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. Mobile Swipe Between Pages
+     4. Smooth Multi-Page Navigation (Keeps Music Playing Across Pages!)
+     ------------------------------------------------------------------------ */
+  let isNavigating = false;
+
+  function applySwappedDocument(doc, targetUrl, pushHistory) {
+    const nextMain = doc.querySelector("main.page-main");
+    const nextNav = doc.querySelector("nav.bottom-nav");
+    const nextBrand = doc.querySelector(".topbar-brand");
+    const curMain = document.querySelector("main.page-main");
+    const curNav = document.querySelector("nav.bottom-nav");
+    const curBrand = document.querySelector(".topbar-brand");
+
+    if (!nextMain || !curMain) {
+      window.location.href = targetUrl;
+      return;
+    }
+
+    document.title = doc.title;
+    if (curBrand && nextBrand) curBrand.innerHTML = nextBrand.innerHTML;
+    curMain.replaceWith(nextMain);
+    if (curNav && nextNav) curNav.replaceWith(nextNav);
+
+    // Sync photoLightbox dialog if moving to/from birthday-wish.html
+    const existingLightbox = document.getElementById("photoLightbox");
+    const incomingLightbox = doc.getElementById("photoLightbox");
+    if (existingLightbox) existingLightbox.remove();
+    if (incomingLightbox) document.body.appendChild(incomingLightbox);
+
+    if (pushHistory) {
+      history.pushState({ url: targetUrl }, doc.title, targetUrl);
+    }
+
+    window.scrollTo({ top: 0, behavior: "instant" });
+    initPageContent();
+  }
+
+  async function navigateTo(url, pushHistory = true) {
+    if (isNavigating) return;
+
+    // Close chapters dialog if open
+    const dialog = document.getElementById("chaptersDialog");
+    if (dialog && dialog.open) dialog.close();
+
+    // If opened directly from disk (file://), use standard navigation
+    if (window.location.protocol === "file:") {
+      window.location.href = url;
+      return;
+    }
+
+    isNavigating = true;
+    try {
+      const res = await fetch(url, { credentials: "same-origin" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, "text/html");
+
+      if (document.startViewTransition && !prefersReducedMotion) {
+        await document.startViewTransition(() => {
+          applySwappedDocument(doc, url, pushHistory);
+        }).finished;
+      } else {
+        applySwappedDocument(doc, url, pushHistory);
+      }
+    } catch {
+      window.location.href = url;
+    } finally {
+      isNavigating = false;
+    }
+  }
+
+  function initSmoothNavigation() {
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest("a[href]");
+      if (!link) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || link.target === "_blank") return;
+
+      const href = link.getAttribute("href");
+      if (!href || href.startsWith("#") || href.startsWith("http") || href.startsWith("mailto:")) return;
+
+      const resolved = new URL(href, window.location.href);
+      if (resolved.origin !== window.location.origin) return;
+      if (!resolved.pathname.endsWith(".html") && resolved.pathname !== "/") return;
+
+      e.preventDefault();
+      navigateTo(href, true);
+    });
+
+    window.addEventListener("popstate", () => {
+      navigateTo(getCurrentFile(), false);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     5. Mobile Swipe Between Pages
      ------------------------------------------------------------------------ */
   function initSwipeNav() {
     let startX = 0;
@@ -363,37 +479,46 @@
         const dy = e.changedTouches[0].clientY - startY;
         if (Math.abs(dx) < 75 || Math.abs(dy) > Math.abs(dx) * 0.65) return;
 
-        if (dx < 0 && currentIndex < CHAPTERS.length - 1) {
-          window.location.href = CHAPTERS[currentIndex + 1].file;
+        const currentIndex = getCurrentIndex();
+        if (dx < 0 && currentIndex < PAGES.length - 1) {
+          navigateTo(PAGES[currentIndex + 1].file, true);
         } else if (dx > 0 && currentIndex > 0) {
-          window.location.href = CHAPTERS[currentIndex - 1].file;
+          navigateTo(PAGES[currentIndex - 1].file, true);
         }
       },
       { passive: true }
     );
   }
 
+  function initKeyboardButtons() {
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const target = e.target;
+      if (target && target.matches('[role="button"][tabindex="0"]')) {
+        e.preventDefault();
+        target.click();
+      }
+    });
+  }
+
   /* ------------------------------------------------------------------------
-     5. Page-Specific Interactive Modules
+     6. Page-Specific Interactive Modules
      ------------------------------------------------------------------------ */
 
-  // Page 1: Cover Wax Seal Envelope
   function initCoverSeal() {
     const sealBtn = document.getElementById("waxSealBtn");
     const sealStage = document.getElementById("sealStage");
     const revealBox = document.getElementById("envelopeReveal");
     if (!sealBtn || !revealBox) return;
 
-    const openEnvelope = () => {
+    sealBtn.addEventListener("click", () => {
       if (sealStage) sealStage.style.display = "none";
       revealBox.classList.add("is-open");
       launchConfetti(60);
-    };
-
-    sealBtn.addEventListener("click", openEnvelope);
+      if (!userPaused && !isPlaying) startSong();
+    });
   }
 
-  // Page 2: Stand By Me — Tap-through Reasons Deck
   function initReasonDeck() {
     const deckBox = document.getElementById("reasonDeck");
     if (!deckBox) return;
@@ -402,7 +527,7 @@
       "Because even when the whole day feels heavy, one hug from you makes my shoulders drop and my heart breathe again.",
       "Because you don't just stand beside me when I'm smiling — you stand right there in my quietest, hardest storms too.",
       "Because whenever I doubt myself, your belief in me is louder than every fear inside my head.",
-      "Because having you in my corner means I never have to face life alone anymore. You are my rock."
+      "Because having you in my corner means I never have to face life alone anymore. You are my rock.",
     ];
 
     let idx = 0;
@@ -426,7 +551,6 @@
     }
   }
 
-  // Page 3: Good Listener — Interactive Whisper Notes
   function initListenerWhispers() {
     const chips = document.querySelectorAll("[data-whisper]");
     const output = document.getElementById("whisperOutput");
@@ -440,7 +564,7 @@
       silence:
         "Even when I don't know how to put my feelings into words, you hear what my silence is trying to say. That kind of patience is rare.",
       worries:
-        "With you, I never have to shrink my feelings or pretend I'm okay. You hold space for all of me, gently and without judgment."
+        "With you, I never have to shrink my feelings or pretend I'm okay. You hold space for all of me, gently and without judgment.",
     };
 
     chips.forEach((chip) => {
@@ -453,7 +577,6 @@
     });
   }
 
-  // Page 4: Imperfect Us — 3D Flip Card
   function initImperfectFlip() {
     const scene = document.getElementById("flipScene");
     const card = document.getElementById("flipCard");
@@ -477,7 +600,6 @@
     }
   }
 
-  // Page 5: Our Goals — Persistent Checkable Keepsake List
   function initGoalsChecklist() {
     const list = document.getElementById("goalsList");
     if (!list) return;
@@ -521,7 +643,6 @@
     updateCount();
   }
 
-  // Page 6: Forever & Marry — Hold or Tap to Seal Promise Ring
   function initForeverPromise() {
     const btn = document.getElementById("promiseBtn");
     const ringFg = document.getElementById("promiseRingFg");
@@ -561,7 +682,6 @@
     const cancelHold = () => {
       if (unlocked) return;
       if (holdTimer) clearInterval(holdTimer);
-      // Also allow quick tap accessibility: if user tapped once, nudge smoothly or unlock on click
       if (progress > 0 && progress < 100) {
         progress = 0;
         ringFg.style.strokeDashoffset = String(circumference);
@@ -572,12 +692,10 @@
     btn.addEventListener("pointerup", cancelHold);
     btn.addEventListener("pointerleave", cancelHold);
     btn.addEventListener("click", () => {
-      // Friendly single-tap / keyboard fallback so it never frustrates anyone
       if (!unlocked) unlock();
     });
   }
 
-  // Page 7: Birthday Wish Finale — Blow Out Candle + Photo Lightbox
   function initFinale() {
     const cakeBtn = document.getElementById("cakeBtn");
     const flame = document.getElementById("candleFlame");
@@ -602,7 +720,6 @@
       });
     }
 
-    // Photo Lightbox
     const lightbox = document.getElementById("photoLightbox");
     const lbImg = document.getElementById("lightboxImg");
     const lbQuote = document.getElementById("lightboxQuote");
@@ -625,15 +742,9 @@
     });
   }
 
-  /* ------------------------------------------------------------------------
-     Boot
-     ------------------------------------------------------------------------ */
-  document.addEventListener("DOMContentLoaded", () => {
-    initMelodyToggle();
-    initKeyboardButtons();
-    initChapterDialog();
+  function initPageContent() {
+    renderChapterList();
     initNavDotsAndProgress();
-    initSwipeNav();
 
     initCoverSeal();
     initReasonDeck();
@@ -642,5 +753,17 @@
     initGoalsChecklist();
     initForeverPromise();
     initFinale();
+  }
+
+  /* ------------------------------------------------------------------------
+     Boot
+     ------------------------------------------------------------------------ */
+  document.addEventListener("DOMContentLoaded", () => {
+    initSongPlayer();
+    initKeyboardButtons();
+    initChapterDialogShell();
+    initSwipeNav();
+    initSmoothNavigation();
+    initPageContent();
   });
 })();
