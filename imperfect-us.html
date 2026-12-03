@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#faf5ee" />
+  <title>Imperfections &amp; Choosing Us ♡</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="topbar-brand" href="index.html">
+        <span class="topbar-heart" aria-hidden="true">♡</span>
+        <span>Real Love</span>
+      </a>
+      <div class="topbar-actions">
+        <button class="pill-btn" id="melodyToggle" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <span data-melody-label>Melody</span>
+        </button>
+        <button class="pill-btn" id="openChaptersBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <span>Pages</span>
+        </button>
+      </div>
+    </header>
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <main class="page-main">
+      <header class="page-header">
+        <span class="chapter-eyebrow">Real &amp; Honest Love</span>
+        <h1 class="page-title">Imperfections,<br /><em>Disagreements &amp; Us</em></h1>
+        <p class="page-subtitle">Because real love isn't flawless — it's choosing to stay</p>
+      </header>
+
+      <figure class="photo-stage">
+        <div class="polaroid-card tilt-right">
+          <span class="washi-tape" aria-hidden="true"></span>
+          <div class="photo-frame portrait">
+            <img src="assets/photos/photo-imperfect-us.jpg" alt="Hugging joyfully on a park swing under green palm trees" />
+          </div>
+          <figcaption class="polaroid-caption">
+            <span class="caption-hand">Always laughing our way back to each other.</span>
+            <span class="caption-tag">03 / 06</span>
+          </figcaption>
+        </div>
+      </figure>
+
+      <section class="quote-card tinted">
+        <span class="quote-mark" aria-hidden="true">“</span>
+        <p class="quote-text">
+          We both have our <strong>imperfections</strong>, our stubborn moods, and our
+          <strong>disagreements</strong> — yet no argument will ever change the fact that we stay together and choose each other every single day.
+        </p>
+        <p class="quote-subtext">
+          Love isn't pretending we never clash; love is holding hands tightly even after a hard
+          conversation, forgiving fast, learning each other's hearts better, and refusing to walk away.
+        </p>
+        <div class="quote-sign">— Imperfect, honest, and still us ♡</div>
+      </section>
+
+      <section class="interactive-box">
+        <div class="widget-label">
+          <span>Our Unspoken Rule</span>
+          <span class="widget-hint">Tap the card to flip</span>
+        </div>
+        <div class="flip-scene" id="flipScene" role="button" tabindex="0" aria-label="Flip card to read our promise during disagreements">
+          <div class="flip-card" id="flipCard">
+            <div class="flip-face flip-front">
+              <span class="flip-tag">In the middle of a disagreement...</span>
+              <p class="flip-quote">
+                “Even when we are upset, tired, or seeing things differently, we never become enemies — it is always you and me against the problem.”
+              </p>
+            </div>
+            <div class="flip-face flip-back">
+              <span class="flip-tag">At the end of every day...</span>
+              <p class="flip-quote">
+                “My heart will always stay right next to yours. No ego, no silence, and no rough day will ever beat the love we have.”
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="deck-controls">
+          <span class="quote-subtext" style="margin:0; font-size:0.8rem;">Tap card above to flip</span>
+          <button class="btn-soft" id="flipToggleBtn" type="button">Tap to see what matters</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Page Navigation">
+      <a class="nav-step prev" href="good-listener.html">← Back</a>
+      <div class="nav-dots" id="navDots" aria-hidden="true"></div>
+      <a class="nav-step next" href="our-goals.html">Next →</a>
+    </nav>
+  </div>
+
+  <dialog class="keepsake-dialog" id="chaptersDialog" aria-labelledby="chaptersTitle">
+    <div class="dialog-head">
+      <h2 class="dialog-title" id="chaptersTitle">Pages For You</h2>
+      <button class="icon-close" type="button" data-close-dialog aria-label="Close pages">✕</button>
+    </div>
+    <div class="chapter-list" id="chapterList"></div>
+  </dialog>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#faf5ee" />
+  <title>Make a Birthday Wish, My Everything ♡</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="topbar-brand" href="index.html">
+        <span class="topbar-heart" aria-hidden="true">♡</span>
+        <span>Birthday Wish</span>
+      </a>
+      <div class="topbar-actions">
+        <button class="pill-btn" id="melodyToggle" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <span data-melody-label>Melody</span>
+        </button>
+        <button class="pill-btn" id="openChaptersBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <span>Pages</span>
+        </button>
+      </div>
+    </header>
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <main class="page-main">
+      <header class="page-header">
+        <span class="chapter-eyebrow">Make a Wish · Just Beginning</span>
+        <h1 class="page-title">Happy Birthday,<br /><em>Love of My Life</em></h1>
+        <p class="page-subtitle">May every wish you make today come true with me beside you</p>
+      </header>
+
+      <section class="interactive-box cake-stage">
+        <div class="widget-label" style="width:100%; margin-bottom:2px;">
+          <span>Birthday Candle</span>
+          <span class="widget-hint">Tap the cake to blow it out</span>
+        </div>
+
+        <button class="cake-btn" id="cakeBtn" type="button" aria-label="Tap to blow out the birthday candle">
+          <svg width="168" height="148" viewBox="0 0 180 160" fill="none" aria-hidden="true">
+            <!-- Soft Smoke Puff (shown when blown out) -->
+            <g class="smoke-puff" id="smokePuff">
+              <circle cx="90" cy="28" r="4" fill="#c7b8b0" />
+              <circle cx="95" cy="19" r="5.5" fill="#d9ccc5" />
+              <circle cx="88" cy="11" r="4.5" fill="#e5dbd5" />
+            </g>
+            <!-- Candle Flame -->
+            <g class="candle-flame" id="candleFlame">
+              <ellipse cx="90" cy="30" rx="11" ry="15" fill="rgba(245,180,80,0.28)" />
+              <path d="M90 16 C97 26, 97 36, 90 38 C83 36, 83 26, 90 16 Z" fill="#f7a93b" />
+              <path d="M90 22 C93.5 28, 93.5 34, 90 36 C86.5 34, 86.5 28, 90 22 Z" fill="#fff2b2" />
+            </g>
+            <!-- Candle -->
+            <rect x="85" y="38" width="10" height="28" rx="4" fill="#f4e6dc" stroke="#c59b5f" stroke-width="1.5" />
+            <path d="M85 46 L95 51 M85 55 L95 60" stroke="#b85d53" stroke-width="2" stroke-linecap="round" />
+            <!-- Cake Top Tier -->
+            <rect x="44" y="66" width="92" height="32" rx="12" fill="#f2cfc4" stroke="#b85d53" stroke-width="1.5" />
+            <path d="M44 78 Q56 88 68 78 T92 78 T116 78 T136 78" stroke="#fffdf9" stroke-width="5" stroke-linecap="round" fill="none" />
+            <!-- Cake Bottom Tier -->
+            <rect x="26" y="96" width="128" height="40" rx="14" fill="#e6b3a6" stroke="#b85d53" stroke-width="1.5" />
+            <path d="M26 110 Q42 122 58 110 T90 110 T122 110 T154 110" stroke="#fffdf9" stroke-width="5.5" stroke-linecap="round" fill="none" />
+            <!-- Plate -->
+            <ellipse cx="90" cy="140" rx="76" ry="9" fill="#d9c6b8" />
+            <!-- Tiny Gold Hearts -->
+            <circle cx="58" cy="126" r="2.5" fill="#c59b5f" />
+            <circle cx="90" cy="126" r="2.5" fill="#c59b5f" />
+            <circle cx="122" cy="126" r="2.5" fill="#c59b5f" />
+          </svg>
+        </button>
+
+        <p class="quote-subtext" id="wishResult" style="margin:0; font-weight:500;">
+          Close your eyes, make a wish, and tap the candle to blow it out ♡
+        </p>
+      </section>
+
+      <section class="quote-card tinted">
+        <span class="quote-mark" aria-hidden="true">“</span>
+        <p class="quote-text">
+          Thank you for standing with me through everything, for listening to my heart, for staying
+          through every imperfection and disagreement, and for being <strong>my everything</strong>.
+        </p>
+        <p class="quote-subtext">
+          Here's to every dream we're going to achieve together, every laugh ahead of us, and the day
+          we finally get married and begin our forever. Happy Birthday, my love — today and always,
+          I'm so proud to be yours.
+        </p>
+        <div class="quote-sign">— Forever &amp; always yours ♡</div>
+      </section>
+
+      <section class="interactive-box">
+        <div class="widget-label">
+          <span>Our Keepsake Polaroids</span>
+          <span class="widget-hint">Tap any photo</span>
+        </div>
+        <div class="gallery-grid">
+          <button class="mini-polaroid" type="button" data-lightbox
+            data-src="assets/photos/photo-cover.jpg"
+            data-caption="My favorite place"
+            data-quote="“You didn't just walk into my life — you became my whole world and my everything.”">
+            <img src="assets/photos/photo-cover.jpg" alt="Close-up cozy selfie" loading="lazy" />
+            <span>My favorite place</span>
+          </button>
+
+          <button class="mini-polaroid" type="button" data-lightbox
+            data-src="assets/photos/photo-stand-by-me.jpg"
+            data-caption="Always by my side"
+            data-quote="“Thank you for standing with me through every storm and never letting go.”">
+            <img src="assets/photos/photo-stand-by-me.jpg" alt="Mirror selfie with arm around waist" loading="lazy" />
+            <span>Always by my side</span>
+          </button>
+
+          <button class="mini-polaroid" type="button" data-lightbox
+            data-src="assets/photos/photo-listener.jpg"
+            data-caption="My safe harbor"
+            data-quote="“Thank you for being the kindest listener — you hear even the words I can't say.”">
+            <img src="assets/photos/photo-listener.jpg" alt="Boutique mirror selfie" loading="lazy" />
+            <span>My safe harbor</span>
+          </button>
+
+          <button class="mini-polaroid" type="button" data-lightbox
+            data-src="assets/photos/photo-imperfect-us.jpg"
+            data-caption="Imperfect &amp; still us"
+            data-quote="“Even with our flaws and disagreements, we always stay together and choose us.”">
+            <img src="assets/photos/photo-imperfect-us.jpg" alt="Laughing together on a swing" loading="lazy" />
+            <span>Imperfect &amp; still us</span>
+          </button>
+
+          <button class="mini-polaroid" type="button" data-lightbox
+            data-src="assets/photos/photo-our-goals.jpg"
+            data-caption="Chasing goals together"
+            data-quote="“Side by side, we will achieve every dream we've ever talked about.”">
+            <img src="assets/photos/photo-our-goals.jpg" alt="Temple courtyard golden selfie" loading="lazy" />
+            <span>Chasing goals</span>
+          </button>
+
+          <button class="mini-polaroid" type="button" data-lightbox
+            data-src="assets/photos/photo-forever.jpg"
+            data-caption="Our forever day"
+            data-quote="“One day we'll marry each other, dressed up just like this, for the rest of our lives.”">
+            <img src="assets/photos/photo-forever.jpg" alt="Traditional attire at carved wooden doors" loading="lazy" />
+            <span>Our forever day</span>
+          </button>
+        </div>
+      </section>
+
+      <a class="btn-primary" href="index.html">
+        <span>Read From Page One Again</span>
+        <span aria-hidden="true">↺</span>
+      </a>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Page Navigation">
+      <a class="nav-step prev" href="forever-and-marry.html">← Back</a>
+      <div class="nav-dots" id="navDots" aria-hidden="true"></div>
+      <a class="nav-step next" href="index.html">Start Over ↺</a>
+    </nav>
+  </div>
+
+  <dialog class="keepsake-dialog" id="chaptersDialog" aria-labelledby="chaptersTitle">
+    <div class="dialog-head">
+      <h2 class="dialog-title" id="chaptersTitle">Pages For You</h2>
+      <button class="icon-close" type="button" data-close-dialog aria-label="Close pages">✕</button>
+    </div>
+    <div class="chapter-list" id="chapterList"></div>
+  </dialog>
+
+  <dialog class="keepsake-dialog" id="photoLightbox" aria-label="Memory Photo">
+    <div class="dialog-head">
+      <h2 class="dialog-title">Our Memory</h2>
+      <button class="icon-close" type="button" data-close-dialog aria-label="Close photo">✕</button>
+    </div>
+    <div class="lightbox-body">
+      <img class="lightbox-img" id="lightboxImg" src="" alt="" />
+      <p class="lightbox-quote" id="lightboxQuote"></p>
+    </div>
+  </dialog>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

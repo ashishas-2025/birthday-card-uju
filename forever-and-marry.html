@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#faf5ee" />
+  <title>My Everything &amp; Our Forever ♡</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="topbar-brand" href="index.html">
+        <span class="topbar-heart" aria-hidden="true">♡</span>
+        <span>Always &amp; Forever</span>
+      </a>
+      <div class="topbar-actions">
+        <button class="pill-btn" id="melodyToggle" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <span data-melody-label>Melody</span>
+        </button>
+        <button class="pill-btn" id="openChaptersBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <span>Pages</span>
+        </button>
+      </div>
+    </header>
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <main class="page-main">
+      <header class="page-header">
+        <span class="chapter-eyebrow">Always &amp; Forever</span>
+        <h1 class="page-title">My Everything,<br /><em>My Future Husband</em></h1>
+        <p class="page-subtitle">A quiet promise for the day we tie our lives together</p>
+      </header>
+
+      <figure class="photo-stage">
+        <div class="polaroid-card tilt-right">
+          <span class="washi-tape" aria-hidden="true"></span>
+          <div class="photo-frame tall">
+            <img src="assets/photos/photo-forever.jpg" alt="Smiling together in traditional saree and mundu in front of carved wooden doors" />
+          </div>
+          <figcaption class="polaroid-caption">
+            <span class="caption-hand">Already looking like my forever.</span>
+            <span class="caption-tag">05 / 06</span>
+          </figcaption>
+        </div>
+      </figure>
+
+      <section class="quote-card tinted">
+        <span class="quote-mark" aria-hidden="true">“</span>
+        <p class="quote-text">
+          You are <strong>my everything</strong> — my best friend, my comfort, and the only person I want to
+          <strong>marry</strong>, grow old with, and come home to for the rest of my life.
+        </p>
+        <p class="quote-subtext">
+          When I look at you, I don't just see today — I see our wedding day, our quiet mornings,
+          our future home, and two hands still holding on long after our hair turns silver.
+          Whatever life brings next, I want all of it with you.
+        </p>
+        <div class="quote-sign">— Yours in every lifetime ♡</div>
+      </section>
+
+      <section class="interactive-box promise-box">
+        <div class="widget-label" style="width:100%; margin-bottom:0;">
+          <span>Forever Vow</span>
+          <span class="widget-hint" id="promiseStatus">Tap or hold to seal</span>
+        </div>
+
+        <button class="promise-btn" id="promiseBtn" type="button" aria-label="Tap or hold to seal our forever promise">
+          <svg class="promise-ring-svg" viewBox="0 0 96 96" aria-hidden="true">
+            <circle class="promise-ring-bg" cx="48" cy="48" r="44"></circle>
+            <circle class="promise-ring-fg" id="promiseRingFg" cx="48" cy="48" r="44"></circle>
+          </svg>
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="#b85d53" aria-hidden="true">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </button>
+
+        <div class="promise-vow" id="promiseVow">
+          “One day, dressed up just like this, we will stand together and promise forever for real.
+          Until that day — and every single day after — I love you endlessly.”
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Page Navigation">
+      <a class="nav-step prev" href="our-goals.html">← Back</a>
+      <div class="nav-dots" id="navDots" aria-hidden="true"></div>
+      <a class="nav-step next" href="birthday-wish.html">Next →</a>
+    </nav>
+  </div>
+
+  <dialog class="keepsake-dialog" id="chaptersDialog" aria-labelledby="chaptersTitle">
+    <div class="dialog-head">
+      <h2 class="dialog-title" id="chaptersTitle">Pages For You</h2>
+      <button class="icon-close" type="button" data-close-dialog aria-label="Close pages">✕</button>
+    </div>
+    <div class="chapter-list" id="chapterList"></div>
+  </dialog>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
